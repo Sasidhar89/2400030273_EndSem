@@ -1,45 +1,52 @@
 import React, { useState } from "react";
 
-const App = () => {
-  const [selectedDate, setSelectedDate] = useState(null);
+function App() {
+  const [selected, setSelected] = useState("");
 
-  // Predefined events
+  
   const events = [
-    { date: "2025-10-05", title: "Meeting", description: "Team meeting at 10 AM" },
-    { date: "2025-10-12", title: "Workshop", description: "React workshop session" },
-    { date: "2025-10-16", title: "Holiday", description: "Public holiday - Office closed" },
+    { date: "2025-10-05", title: "Meeting", desc: "Team meeting at 10 AM" },
+    { date: "2025-10-12", title: "Workshop", desc: "React workshop" },
+    { date: "2025-10-16", title: "Holiday", desc: "Office closed" },
   ];
 
-  // Generate current month days
   const today = new Date();
   const year = today.getFullYear();
   const month = today.getMonth();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const days = new Date(year, month + 1, 0).getDate();
 
-  // Get events for selected date
-  const selectedEvents = events.filter((e) => e.date === selectedDate);
+  const dayList = [...Array(days)].map((_, i) => i + 1);
+  const selectedEvent = events.find((e) => e.date === selected);
 
   return (
-    <div style={{ fontFamily: "Arial", textAlign: "center", padding: "20px" }}>
-      <h2>📅 Interactive Calendar - {today.toLocaleString("default", { month: "long" })} {year}</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "8px", maxWidth: "400px", margin: "0 auto" }}>
-        {[...Array(daysInMonth)].map((_, i) => {
-          const day = i + 1;
-          const fullDate = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-          const hasEvent = events.some((e) => e.date === fullDate);
+    <div style={{ textAlign: "center", fontFamily: "Arial", padding: 20 }}>
+      <h2>
+        Calendar - {today.toLocaleString("default", { month: "long" })} {year}
+      </h2>
 
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(7, 1fr)",
+          gap: 5,
+          maxWidth: 350,
+          margin: "20px auto",
+        }}
+      >
+        {dayList.map((day) => {
+          const full = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const hasEvent = events.some((e) => e.date === full);
           return (
             <div
               key={day}
-              onClick={() => setSelectedDate(fullDate)}
+              onClick={() => setSelected(full)}
               style={{
-                padding: "10px",
-                borderRadius: "8px",
+                padding: "8px",
+                borderRadius: 6,
                 cursor: "pointer",
-                backgroundColor:
-                  selectedDate === fullDate ? "#4CAF50" :
-                  hasEvent ? "#FFD54F" : "#f0f0f0",
-                color: selectedDate === fullDate ? "white" : "black",
+                background:
+                  selected === full ? "#4CAF50" : hasEvent ? "#FFD54F" : "#eee",
+                color: selected === full ? "white" : "black",
               }}
             >
               {day}
@@ -48,24 +55,22 @@ const App = () => {
         })}
       </div>
 
-      <div style={{ marginTop: "20px" }}>
-        {selectedDate ? (
-          selectedEvents.length > 0 ? (
-            selectedEvents.map((event, index) => (
-              <div key={index}>
-                <h3>{event.title}</h3>
-                <p>{event.description}</p>
-              </div>
-            ))
+      <div style={{ marginTop: 15 }}>
+        {selected ? (
+          selectedEvent ? (
+            <>
+              <h3>{selectedEvent.title}</h3>
+              <p>{selectedEvent.desc}</p>
+            </>
           ) : (
             <p>No events on this date.</p>
           )
         ) : (
-          <p>Select a date to see events.</p>
+          <p>Click a date to see events.</p>
         )}
       </div>
     </div>
   );
-};
+}
 
 export default App;
